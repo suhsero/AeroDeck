@@ -3,6 +3,7 @@ package com.aerodeck.ui.screens
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -22,6 +23,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -189,18 +191,60 @@ fun ClientDeckScreen(
                     onClick = { showCreateProfileDialog = true },
                 )
             }
-            if (uiState.editMode) {
-                item {
-                    LiquidGlassPill(
-                        label = "+ Tile",
-                        selected = true,
-                        onClick = { showCreateTileDialog = true },
-                    )
+        }
+
+        val activeProfile = uiState.activeProfile
+        if (uiState.editMode) {
+            LiquidGlassCard(
+                cornerRadius = 18.dp,
+                accentColor = palette.accentPrimary,
+                contentPadding = 12.dp,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Edit Mode",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = palette.textPrimary,
+                        )
+                        Text(
+                            text = "Tap any tile to customize",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = palette.textSecondary,
+                        )
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (uiState.profiles.size > 1 && activeProfile != null) {
+                            LiquidGlassPill(
+                                label = "Delete Profile",
+                                accentColor = palette.danger,
+                                onClick = { onEvent(DeckEvent.DeleteProfile(activeProfile.id)) },
+                            )
+                        }
+                        LiquidGlassPill(
+                            label = "Add Tile",
+                            selected = true,
+                            accentColor = palette.accentPrimary,
+                            icon = {
+                                Icon(
+                                    imageVector = AeroIcons.forId(DeckIconId.PLUS),
+                                    contentDescription = "Add Tile",
+                                    tint = palette.textPrimary,
+                                    modifier = Modifier.size(15.dp),
+                                )
+                            },
+                            onClick = { showCreateTileDialog = true },
+                        )
+                    }
                 }
             }
         }
 
-        val activeProfile = uiState.activeProfile
         if (activeProfile != null) {
             BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth()) {
                 val columns =
@@ -240,6 +284,54 @@ fun ClientDeckScreen(
                             onLongClick = { editingTile = tile },
                             modifier = Modifier.height(tileHeight),
                         )
+                    }
+
+                    if (uiState.editMode) {
+                        item(key = "add-tile-card") {
+                            LiquidGlassCard(
+                                cornerRadius = 24.dp,
+                                accentColor = palette.accentPrimary,
+                                contentPadding = 16.dp,
+                                modifier =
+                                    Modifier
+                                        .height(tileHeight)
+                                        .clip(RoundedCornerShape(24.dp))
+                                        .clickable { showCreateTileDialog = true },
+                            ) {
+                                Column(
+                                    modifier = Modifier.fillMaxSize(),
+                                    verticalArrangement = Arrangement.Center,
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                ) {
+                                    Box(
+                                        modifier =
+                                            Modifier
+                                                .size(40.dp)
+                                                .clip(CircleShape)
+                                                .background(palette.accentPrimary.copy(alpha = 0.24f)),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        Icon(
+                                            imageVector = AeroIcons.forId(DeckIconId.PLUS),
+                                            contentDescription = "Add Tile",
+                                            tint = palette.accentPrimary,
+                                            modifier = Modifier.size(22.dp),
+                                        )
+                                    }
+                                    Text(
+                                        text = "Add Tile",
+                                        style = MaterialTheme.typography.titleMedium,
+                                        color = palette.textPrimary,
+                                        modifier = Modifier.padding(top = 8.dp),
+                                    )
+                                    Text(
+                                        text = "Shortcut, snippet or macro",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = palette.textSecondary,
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
             }
